@@ -1,59 +1,46 @@
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:blocshop/core/helpers/constants.dart';
 import 'package:blocshop/core/helpers/shared_pref_helper.dart';
 
 class AuthenticationService {
-  static const String tokenValidityKey = 'token_validity_status';
-  static const String tokenTimestampKey = 'token_timestamp';
-
   AuthenticationService();
 
-  Future<void> setToken(String token) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setString(SharedPrefKeys.userToken, token);
-    await SharedPrefHelper.setData(tokenValidityKey, true);
-    await SharedPrefHelper.setData(
-        tokenTimestampKey, DateTime.now().millisecondsSinceEpoch);
+  Future<void> setToken(String token, String expiresAtUtc) async {
+    await SharedPrefHelper.setData(SharedPrefKeys.userToken, token);
+    // Parse UTC timestamp string and convert to milliseconds since epoch
+    final expirationDateTime = DateTime.parse(expiresAtUtc);
+    final expirationTime = expirationDateTime.millisecondsSinceEpoch;
+    await SharedPrefHelper.setData(SharedPrefKeys.timeStamp, expirationTime);
   }
 
   Future<bool> isAuthenticated() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString(SharedPrefKeys.userToken);
-    final isValid = SharedPrefHelper.getBool(tokenValidityKey);
-    final timestamp = SharedPrefHelper.getInt(tokenTimestampKey);
+    final token = SharedPrefHelper.getString(SharedPrefKeys.userToken);
 
-    if (token == null || !isValid) {
+    // No token exists
+    if (token == null || token.isEmpty) {
       return false;
     }
 
-    // Check if token is still valid (expires after 48 hours)
-    final tokenAge = DateTime.now().millisecondsSinceEpoch - (timestamp ?? 0);
-    return tokenAge < const Duration(hours: 48).inMilliseconds;
+    final timestamp = SharedPrefHelper.getInt(SharedPrefKeys.timeStamp);
+
+    if (timestamp == null) {
+      return false; // Not authenticated if no timestamp
+    }
+
+    final currentTime = DateTime.now().millisecondsSinceEpoch;
+
+    // Token is expired if current time >= expiration timestamp
+    return currentTime < timestamp;
   }
 
   Future<void> clearAuthToken() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.remove(SharedPrefKeys.userToken);
-    await SharedPrefHelper.setData(tokenValidityKey, false);
-    await SharedPrefHelper.setData(tokenTimestampKey, 0);
+    await SharedPrefHelper.removeData(SharedPrefKeys.userToken);
+
+    await SharedPrefHelper.removeData(SharedPrefKeys.timeStamp);
   }
 
-  Future<String?> getAuthToken() async {
-    bool isValid = SharedPrefHelper.getBool(tokenValidityKey);
-    if (!isValid) {
-      return null;
-    }
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString(SharedPrefKeys.userToken);
-    return token?.isNotEmpty == true ? token : null;
-  }
+
 
   Future<String?> getToken() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    return prefs.getString(SharedPrefKeys.userToken);
-  }
-
-  Future<void> invalidateToken() async {
-    await SharedPrefHelper.setData(tokenValidityKey, false);
+    return SharedPrefHelper.getString(SharedPrefKeys.userToken);
   }
 }

@@ -1,6 +1,7 @@
 class SharedPrefKeys {
   // Authentication
   static const String userToken = 'user_token';
+  static const String timeStamp='time_stamp';
   static const String isLoggedIn = 'is_logged_in';
   static const String userId = 'user_id';
 

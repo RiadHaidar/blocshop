@@ -32,11 +32,6 @@ class AppRouter {
           return Routes.home;
         }
 
-        // Handle splash screen redirect
-        if (currentPath == Routes.splash) {
-          return isAuthenticated ? Routes.home : Routes.login;
-        }
-
         return null; // No redirect needed
       },
       routes: <RouteBase>[
