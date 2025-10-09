@@ -1,4 +1,7 @@
+import 'package:blocshop/features/login/data/repos/login_repo.dart';
+import 'package:blocshop/features/login/presentation/logic/login_cubit.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:blocshop/core/routing/routes.dart';
 import 'package:blocshop/core/services/authentication_service.dart';
@@ -8,7 +11,7 @@ import 'package:get_it/get_it.dart';
 class AppRouter {
   static GoRouter getRouter() {
     return GoRouter(
-      initialLocation: Routes.splash,
+      initialLocation: Routes.login,
       debugLogDiagnostics: true,
       redirect: (BuildContext context, GoRouterState state) async {
         final authService = GetIt.instance<AuthenticationService>();
@@ -39,18 +42,17 @@ class AppRouter {
           path: Routes.splash,
           name: Routes.splash,
           pageBuilder: (context, state) => NoTransitionPage(
-            child: Scaffold(
-              body: Center(
-                child: CircularProgressIndicator(),
-              ),
-            ),
+            child: Scaffold(body: Center(child: CircularProgressIndicator())),
           ),
         ),
         GoRoute(
           path: Routes.login,
           name: Routes.login,
-          pageBuilder: (context, state) => const NoTransitionPage(
-            child: LoginScreen(),
+          pageBuilder: (context, state) =>  NoTransitionPage(
+            child: BlocProvider(
+              create: (context) => LoginCubit(GetIt.instance<LoginRepo>()),
+              child: LoginScreen(),
+            ),
           ),
         ),
         GoRoute(

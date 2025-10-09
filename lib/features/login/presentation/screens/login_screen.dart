@@ -1,9 +1,13 @@
-import 'package:blocshop/core/theming/colors.dart';
+import 'package:blocshop/core/routing/routes.dart';
 import 'package:blocshop/core/widgets/terms_and_conditions_text.dart';
+import 'package:blocshop/features/login/presentation/logic/login_cubit.dart';
+import 'package:blocshop/features/login/presentation/logic/login_states.dart';
 import 'package:blocshop/features/login/presentation/widgets/email_and_password_fields.dart';
 import 'package:blocshop/features/login/presentation/widgets/login_header.dart';
 import 'package:blocshop/features/login/presentation/widgets/remember_me_row.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -80,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   height: 56,
                   child: ElevatedButton(
                     onPressed: () {
-                      // TODO: Implement login logic
+                      context.read<LoginCubit>().login(_emailController.text, _passwordController.text);
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.purple.shade400,
@@ -99,6 +103,47 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
+
+
+                  BlocListener<LoginCubit, LoginStates>(
+                    listener: (context, state) {
+                      if (state is LoginLoadingState) {
+                        // Show loading indicator
+                        showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (context) => const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      } else if (state is LoginSuccessState) {
+                        // Close loading dialog
+                        context.pop();
+                        // Show success message
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Login successful!'),
+                            backgroundColor: Colors.green,
+                          ),
+                        );
+                        // Navigate to home screen using GoRouter
+                        context.go(Routes.home);
+                      } else if (state is LoginFailureState) {
+                        // Close loading dialog if open
+                        if (context.canPop()) {
+                          context.pop();
+                        }
+                        // Show error message
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(state.message),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                    },
+                    child: const SizedBox.shrink(),
+                  ),
               ],
             ),
           ),

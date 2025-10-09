@@ -22,7 +22,7 @@ class DioFactory {
       InterceptorsWrapper(
         onRequest: (options, handler) async {
           // Add auth token to requests
-          final token = await authService.getAuthToken();
+          final token = await authService.getToken();
           if (token != null) {
             options.headers['Authorization'] = 'Bearer $token';
           }
