@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:blocshop/core/routing/routes.dart';
 import 'package:blocshop/core/services/authentication_service.dart';
+import 'package:blocshop/features/login/presentation/screens/login_screen.dart';
 import 'package:get_it/get_it.dart';
 
 class AppRouter {
@@ -53,11 +54,8 @@ class AppRouter {
         GoRoute(
           path: Routes.login,
           name: Routes.login,
-          pageBuilder: (context, state) => NoTransitionPage(
-            child: Scaffold(
-              appBar: AppBar(title: Text('Login')),
-              body: Center(child: Text('Login Screen - To be implemented')),
-            ),
+          pageBuilder: (context, state) => const NoTransitionPage(
+            child: LoginScreen(),
           ),
         ),
         GoRoute(
