@@ -1,5 +1,9 @@
+import 'package:blocshop/core/di/dependency_injection.dart';
 import 'package:blocshop/features/login/data/repos/login_repo.dart';
 import 'package:blocshop/features/login/presentation/logic/login_cubit.dart';
+import 'package:blocshop/features/products/presentation/logic/products_cubit.dart';
+import 'package:blocshop/features/products/presentation/screens/home_screen.dart';
+import 'package:blocshop/features/products/presentation/screens/product_details_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -48,7 +52,7 @@ class AppRouter {
         GoRoute(
           path: Routes.login,
           name: Routes.login,
-          pageBuilder: (context, state) =>  NoTransitionPage(
+          pageBuilder: (context, state) => NoTransitionPage(
             child: BlocProvider(
               create: (context) => LoginCubit(GetIt.instance<LoginRepo>()),
               child: LoginScreen(),
@@ -69,9 +73,23 @@ class AppRouter {
           path: Routes.home,
           name: Routes.home,
           pageBuilder: (context, state) => NoTransitionPage(
-            child: Scaffold(
-              appBar: AppBar(title: Text('Home')),
-              body: Center(child: Text('Home Screen - To be implemented')),
+            child: BlocProvider(
+              create: (context) => ProductsCubit(getIt()),
+              child: HomeScreen(),
+            ),
+          ),
+        ),
+
+
+           GoRoute(
+          path: Routes.producetDetails,
+          name: Routes.producetDetails,
+          pageBuilder: (context, state) => NoTransitionPage(
+            child: BlocProvider(
+              create: (context) => ProductsCubit(getIt()),
+              child: ProductDetailsPage(
+                productId:state.extra as String,
+              ),
             ),
           ),
         ),

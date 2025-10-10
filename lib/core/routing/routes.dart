@@ -7,5 +7,6 @@ class Routes {
   static const String home = '/home';
   static const String splash = '/';
 
-  // Add more routes as needed
+  static const String producetDetails='/producetDetails';
+
 }

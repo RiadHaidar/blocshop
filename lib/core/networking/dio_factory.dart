@@ -12,7 +12,6 @@ class DioFactory {
       connectTimeout: ApiConstants.connectionTimeout,
       receiveTimeout: ApiConstants.receiveTimeout,
       headers: {
-        'Content-Type': 'application/json',
         'Accept': 'application/json',
       },
     );
@@ -26,6 +25,14 @@ class DioFactory {
           if (token != null) {
             options.headers['Authorization'] = 'Bearer $token';
           }
+
+          // Add Content-Type only for POST, PUT, PATCH requests
+          if (options.method == 'POST' ||
+              options.method == 'PUT' ||
+              options.method == 'PATCH') {
+            options.headers['Content-Type'] = 'application/json';
+          }
+
           return handler.next(options);
         },
         onError: (error, handler) async {
