@@ -1,5 +1,7 @@
 import 'package:blocshop/core/theming/colors.dart';
 import 'package:blocshop/core/theming/styles.dart';
+import 'package:blocshop/features/cart/presentation/logic/cart_cubit.dart';
+import 'package:blocshop/features/cart/presentation/logic/cart_states.dart';
 import 'package:blocshop/features/products/data/models/get_product_response.dart';
 import 'package:blocshop/features/products/presentation/logic/products_cubit.dart';
 import 'package:blocshop/features/products/presentation/logic/products_states.dart';
@@ -32,19 +34,62 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: BlocConsumer<ProductsCubit, ProductsStates>(
-        listener: (context, state) {
-          if (state is ProductDetailFailure) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: Colors.red,
-              ),
-            );
-          }
-        },
-        buildWhen: (previous, current) => current is ProductDetailLoading || current is ProductDetailSuccess || current is ProductDetailFailure ,
-        builder: (context, state) {
+      body: MultiBlocListener(
+        listeners: [
+          BlocListener<ProductsCubit, ProductsStates>(
+            listener: (context, state) {
+              if (state is ProductDetailFailure) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(state.message),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              }
+            },
+          ),
+          BlocListener<CartCubit, CartStates>(
+            listener: (context, state) {
+              if (state is AddToCartSuccess) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Row(
+                      children: const [
+                        Icon(Icons.check_circle, color: Colors.white),
+                        SizedBox(width: 8),
+                        Text('Item added to cart successfully!'),
+                      ],
+                    ),
+                    backgroundColor: Colors.green,
+                    behavior: SnackBarBehavior.floating,
+                    duration: const Duration(seconds: 2),
+                  ),
+                );
+              } else if (state is AddToCartFailure) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Row(
+                      children: [
+                        const Icon(Icons.error_outline, color: Colors.white),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(state.message)),
+                      ],
+                    ),
+                    backgroundColor: Colors.red,
+                    behavior: SnackBarBehavior.floating,
+                    duration: const Duration(seconds: 3),
+                  ),
+                );
+              }
+            },
+          ),
+        ],
+        child: BlocBuilder<ProductsCubit, ProductsStates>(
+ buildWhen: (previous, current) => current is 
+         ProductDetailLoading || current is ProductDetailSuccess || 
+         current is ProductDetailFailure ,
+
+          builder: (context, state) {
           if (state is ProductDetailLoading) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -73,8 +118,33 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                               child: Image.network(
                                 images[_selectedImageIndex],
                                 fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    const Icon(Icons.image_not_supported, size: 100),
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Container(
+                                    color: ColorsManager.lightBackground,
+                                    child: const Center(
+                                      child: Icon(
+                                        Icons.image_not_supported_outlined,
+                                        color: ColorsManager.textGrey,
+                                        size: 100,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                loadingBuilder: (context, child, loadingProgress) {
+                                  if (loadingProgress == null) return child;
+                                  return Container(
+                                    color: ColorsManager.lightBackground,
+                                    child: Center(
+                                      child: CircularProgressIndicator(
+                                        value: loadingProgress.expectedTotalBytes != null
+                                            ? loadingProgress.cumulativeBytesLoaded /
+                                                loadingProgress.expectedTotalBytes!
+                                            : null,
+                                        color: ColorsManager.primary,
+                                      ),
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                             // Back and Cart buttons
@@ -91,7 +161,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                                       shape: BoxShape.circle,
                                       boxShadow: [
                                         BoxShadow(
-                                          color: Colors.black.withOpacity(0.1),
+                                          color: Colors.black.withValues(alpha: 0.1),
                                           blurRadius: 8,
                                           offset: const Offset(0, 2),
                                         ),
@@ -108,7 +178,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                                       shape: BoxShape.circle,
                                       boxShadow: [
                                         BoxShadow(
-                                          color: Colors.black.withOpacity(0.1),
+                                          color: Colors.black.withValues(alpha: 0.1),
                                           blurRadius: 8,
                                           offset: const Offset(0, 2),
                                         ),
@@ -168,7 +238,11 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                 ),
 
                 // Add to Cart button at bottom
-                AddToCartButtonSection(product: product),
+                AddToCartButtonSection(product: product,
+                
+                onPressed: (quantity) {
+                  context.read<CartCubit>().addToCart(widget.productId , quantity);
+                },),
             
               ],
             );
@@ -183,7 +257,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
 
           return const SizedBox();
         },
-        
+      ),
       ),
     );
   }

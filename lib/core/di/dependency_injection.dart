@@ -1,3 +1,6 @@
+import 'package:blocshop/features/cart/data/apis/cart_api_service.dart';
+import 'package:blocshop/features/cart/data/repos/cart_repo.dart';
+import 'package:blocshop/features/cart/presentation/logic/cart_cubit.dart';
 import 'package:blocshop/features/login/data/apis/login_api_service.dart';
 import 'package:blocshop/features/login/data/repos/login_repo.dart';
 import 'package:blocshop/features/login/presentation/logic/login_cubit.dart';
@@ -45,8 +48,17 @@ Future<void> setupGetIt() async {
     () => ProductsCubit(getIt<ProductsRepo>()),
   );
 
+  getIt.registerLazySingleton<CartApiService>(
+    () => CartApiService(getIt<Dio>()),
+  );
 
+  getIt.registerLazySingleton<CartRepo>(
+    () => CartRepo(getIt<CartApiService>()),
+  );
 
+  getIt.registerLazySingleton<CartCubit>(
+    () => CartCubit(getIt<CartRepo>()),
+  );
 
   // Add more service registrations here as the app grows
 }

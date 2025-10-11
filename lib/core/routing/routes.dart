@@ -8,5 +8,6 @@ class Routes {
   static const String splash = '/';
 
   static const String producetDetails='/producetDetails';
+  static const String cart = '/cart';
 
 }

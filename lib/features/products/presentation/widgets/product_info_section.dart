@@ -107,8 +107,34 @@ class ProductInfoSection extends StatelessWidget {
                         child: Image.network(
                           images[index],
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              const Icon(Icons.image_not_supported),
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: ColorsManager.lightBackground,
+                              child: const Center(
+                                child: Icon(
+                                  Icons.image_not_supported_outlined,
+                                  color: ColorsManager.textGrey,
+                                  size: 30,
+                                ),
+                              ),
+                            );
+                          },
+                          loadingBuilder: (context, child, loadingProgress) {
+                            if (loadingProgress == null) return child;
+                            return Container(
+                              color: ColorsManager.lightBackground,
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                  value: loadingProgress.expectedTotalBytes != null
+                                      ? loadingProgress.cumulativeBytesLoaded /
+                                          loadingProgress.expectedTotalBytes!
+                                      : null,
+                                  strokeWidth: 2,
+                                  color: ColorsManager.primary,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ),

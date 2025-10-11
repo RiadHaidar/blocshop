@@ -1,8 +1,6 @@
 import 'package:blocshop/core/theming/colors.dart';
-import 'package:blocshop/core/theming/styles.dart';
-import 'package:blocshop/features/products/presentation/widgets/categories_bloc_builder.dart';
-import 'package:blocshop/features/products/presentation/widgets/products_bloc_builder.dart';
-
+import 'package:blocshop/features/products/presentation/screens/products_screen.dart';
+import 'package:blocshop/features/cart/presentation/screens/cart_screen.dart';
 import 'package:flutter/material.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -13,104 +11,47 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  int _currentIndex = 0;
+
+  // List of screens for bottom navigation
+  final List<Widget> _screens = [
+    const ProductsScreen(),
+    const CartScreen(),
+    const Placeholder(), // Placeholder for favorite/wishlist
+    const Placeholder(), // Placeholder for wallet/profile
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
-
-      body: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Hello', style: TextStyles.font28BlackSemiBold),
-                    Text(
-                      'Welcome to Laza.',
-                      style: TextStyles.font17TextGreyRegular,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: ColorsManager.lightBackground,
-
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: TextFormField(
-                        decoration: InputDecoration(
-                          border: InputBorder.none,
-                          hintText: 'Search',
-                          hintStyle: TextStyles.font17TextGreyRegular,
-                          prefixIcon: Icon(Icons.search),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 10),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: ColorsManager.primary,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: IconButton(
-                      onPressed: () {},
-                      icon: Icon(Icons.mic_outlined, color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Choose Brand'),
-                TextButton(
-                  onPressed: () {},
-                  child: Text(
-                    'View All',
-                    style: TextStyles.font13TextGreyRegular,
-                  ),
-                ),
-              ],
-            ),
-
-            const CategoriesBlocBuilder(),
-         
-            SizedBox(height: 20),
-            const Expanded(child: ProductsBlocBuilder()),
-       
-          ],
-        ),
-      ),
-
+      body: _screens[_currentIndex],
       bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
         selectedItemColor: ColorsManager.primary,
-        unselectedItemColor: ColorsManager.primary,
+        unselectedItemColor: ColorsManager.textGrey,
         type: BottomNavigationBarType.fixed,
-        items: [
-          BottomNavigationBarItem(label: 'Home', icon: Icon(Icons.home_filled)),
+        items: const [
+          BottomNavigationBarItem(
+            label: 'Home',
+            icon: Icon(Icons.home_filled),
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.shopping_bag),
             label: 'Cart',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.favorite),
-            label: 'favorite',
+            label: 'Favorite',
           ),
-
-          BottomNavigationBarItem(icon: Icon(Icons.wallet), label: 'Label'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.wallet),
+            label: 'Wallet',
+          ),
         ],
       ),
     );

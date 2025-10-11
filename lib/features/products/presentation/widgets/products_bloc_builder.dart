@@ -47,13 +47,42 @@ class ProductsBlocBuilder extends StatelessWidget {
                       border: Border.all(
                         color: ColorsManager.darkSecondary,
                       ),
-                      image: DecorationImage(
-                        fit: BoxFit.fill,
-                        image: NetworkImage(
-                          products[index].coverPictureUrl,
-                        ),
-                      ),
                       borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        products[index].coverPictureUrl,
+                        fit: BoxFit.fill,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            color: ColorsManager.lightBackground,
+                            child: const Center(
+                              child: Icon(
+                                Icons.image_not_supported_outlined,
+                                color: ColorsManager.textGrey,
+                                size: 60,
+                              ),
+                            ),
+                          );
+                        },
+                        loadingBuilder: (context, child, loadingProgress) {
+                          if (loadingProgress == null) return child;
+                          return Container(
+                            color: ColorsManager.lightBackground,
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                value: loadingProgress.expectedTotalBytes != null
+                                    ? loadingProgress.cumulativeBytesLoaded /
+                                        loadingProgress.expectedTotalBytes!
+                                    : null,
+                                strokeWidth: 2,
+                                color: ColorsManager.primary,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                   Text(products[index].name),

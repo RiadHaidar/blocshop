@@ -4,6 +4,9 @@ import 'package:blocshop/features/login/presentation/logic/login_cubit.dart';
 import 'package:blocshop/features/products/presentation/logic/products_cubit.dart';
 import 'package:blocshop/features/products/presentation/screens/home_screen.dart';
 import 'package:blocshop/features/products/presentation/screens/product_details_page.dart';
+import 'package:blocshop/features/cart/presentation/logic/cart_cubit.dart';
+import 'package:blocshop/features/cart/presentation/screens/cart_screen.dart';
+import 'package:blocshop/features/products/presentation/screens/products_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -43,13 +46,6 @@ class AppRouter {
       },
       routes: <RouteBase>[
         GoRoute(
-          path: Routes.splash,
-          name: Routes.splash,
-          pageBuilder: (context, state) => NoTransitionPage(
-            child: Scaffold(body: Center(child: CircularProgressIndicator())),
-          ),
-        ),
-        GoRoute(
           path: Routes.login,
           name: Routes.login,
           pageBuilder: (context, state) => NoTransitionPage(
@@ -59,37 +55,42 @@ class AppRouter {
             ),
           ),
         ),
-        GoRoute(
-          path: Routes.register,
-          name: Routes.register,
-          pageBuilder: (context, state) => NoTransitionPage(
-            child: Scaffold(
-              appBar: AppBar(title: Text('Register')),
-              body: Center(child: Text('Register Screen - To be implemented')),
-            ),
-          ),
-        ),
+
         GoRoute(
           path: Routes.home,
           name: Routes.home,
           pageBuilder: (context, state) => NoTransitionPage(
-            child: BlocProvider(
-              create: (context) => ProductsCubit(getIt()),
-              child: HomeScreen(),
+            child: MultiBlocProvider(
+              providers: [
+                BlocProvider(create: (context) => ProductsCubit(getIt())),
+                BlocProvider(create: (context) => CartCubit(getIt())),
+              ],
+              child: const ProductsScreen(),
             ),
           ),
         ),
 
-
-           GoRoute(
+        GoRoute(
           path: Routes.producetDetails,
           name: Routes.producetDetails,
           pageBuilder: (context, state) => NoTransitionPage(
-            child: BlocProvider(
-              create: (context) => ProductsCubit(getIt()),
-              child: ProductDetailsPage(
-                productId:state.extra as String,
-              ),
+            child: MultiBlocProvider(
+              providers: [
+                BlocProvider(create: (context) => ProductsCubit(getIt())),
+                 BlocProvider.value(
+              value: CartCubit(getIt()),)
+              ],
+              child: ProductDetailsPage(productId: state.extra as String),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: Routes.cart,
+          name: Routes.cart,
+          pageBuilder: (context, state) => NoTransitionPage(
+            child: BlocProvider.value(
+              value: CartCubit(getIt()),
+              child: const CartScreen(),
             ),
           ),
         ),
