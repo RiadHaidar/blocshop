@@ -16,82 +16,83 @@ class _ProductsScreenState extends State<ProductsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
 
-      body: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Hello', style: TextStyles.font28BlackSemiBold),
-                    Text(
-                      'Welcome to Laza.',
-                      style: TextStyles.font17TextGreyRegular,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Row(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(
+            children: [
+              Row(
                 children: [
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: ColorsManager.lightBackground,
-
-                        borderRadius: BorderRadius.circular(12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Hello', style: TextStyles.font28BlackSemiBold),
+                      Text(
+                        'Welcome to Laza.',
+                        style: TextStyles.font17TextGreyRegular,
                       ),
-                      child: TextFormField(
-                        decoration: InputDecoration(
-                          border: InputBorder.none,
-                          hintText: 'Search',
-                          hintStyle: TextStyles.font17TextGreyRegular,
-                          prefixIcon: Icon(Icons.search),
+                    ],
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: ColorsManager.lightBackground,
+        
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: TextFormField(
+                          decoration: InputDecoration(
+                            border: InputBorder.none,
+                            hintText: 'Search',
+                            hintStyle: TextStyles.font17TextGreyRegular,
+                            prefixIcon: Icon(Icons.search),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: ColorsManager.primary,
-                      borderRadius: BorderRadius.circular(12),
+                    SizedBox(width: 10),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: ColorsManager.primary,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: IconButton(
+                        onPressed: () {},
+                        icon: Icon(Icons.mic_outlined, color: Colors.white),
+                      ),
                     ),
-                    child: IconButton(
-                      onPressed: () {},
-                      icon: Icon(Icons.mic_outlined, color: Colors.white),
+                  ],
+                ),
+              ),
+        
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Choose Brand'),
+                  TextButton(
+                    onPressed: () {},
+                    child: Text(
+                      'View All',
+                      style: TextStyles.font13TextGreyRegular,
                     ),
                   ),
                 ],
               ),
-            ),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Choose Brand'),
-                TextButton(
-                  onPressed: () {},
-                  child: Text(
-                    'View All',
-                    style: TextStyles.font13TextGreyRegular,
-                  ),
-                ),
-              ],
-            ),
-
-            const CategoriesBlocBuilder(),
-
-            SizedBox(height: 20),
-            const Expanded(child: ProductsBlocBuilder()),
-
-          ],
+        
+              const CategoriesBlocBuilder(),
+        
+              SizedBox(height: 20),
+              const Expanded(child: ProductsBlocBuilder()),
+        
+            ],
+          ),
         ),
       ),
     );

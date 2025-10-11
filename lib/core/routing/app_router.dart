@@ -2,7 +2,7 @@ import 'package:blocshop/core/di/dependency_injection.dart';
 import 'package:blocshop/features/login/data/repos/login_repo.dart';
 import 'package:blocshop/features/login/presentation/logic/login_cubit.dart';
 import 'package:blocshop/features/products/presentation/logic/products_cubit.dart';
-import 'package:blocshop/features/products/presentation/screens/home_screen.dart';
+import 'package:blocshop/home_screen.dart';
 import 'package:blocshop/features/products/presentation/screens/product_details_page.dart';
 import 'package:blocshop/features/cart/presentation/logic/cart_cubit.dart';
 import 'package:blocshop/features/cart/presentation/screens/cart_screen.dart';
@@ -65,7 +65,7 @@ class AppRouter {
                 BlocProvider(create: (context) => ProductsCubit(getIt())),
                 BlocProvider(create: (context) => CartCubit(getIt())),
               ],
-              child: const ProductsScreen(),
+              child: const HomeScreen(),
             ),
           ),
         ),
